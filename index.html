@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Shipment dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--mut:light-dark(#646464,#a79d97);--line:light-dark(#e3e0dd,#2e2622);--soft:light-dark(#f6f4f2,#1c1512);--acc:light-dark(#e8400f,#ff6a42);--ok:light-dark(#1b7a3d,#5fd18a);--bad:light-dark(#c2260b,#ff7a5a);--in:light-dark(#fff,#181210)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:24px}
+.sub,.status{color:var(--mut);font-size:14px}button,select,input{font:inherit;color:inherit}button{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}select{min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--in)}
+input{width:100%;min-height:40px;padding:5px 8px;border:1.5px solid var(--line);border-radius:5px;background:var(--in)}label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;background:var(--soft);white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+@media(max-width:700px){#vDash .scroll:has(#dCat){overflow-x:auto!important}#vDash #dCat{min-width:1000px}}
+[hidden]{display:none!important}
+.vwrap{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 40px;display:grid;gap:14px}
+.vcard{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,22px);min-width:0}
+.vcard h2{font-size:23px;margin-bottom:4px}
+.vcard h3{font:800 19px "Sofia Sans Condensed",sans-serif;margin:18px 0 6px}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vpill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.vpill.Delivered{color:var(--ok);border-color:var(--ok)}.vpill.In-Transit{color:var(--acc);border-color:var(--acc)}.vpill.At-Port-Customs{color:#a46a00;border-color:#d39b2a}.vpill.Cancelled{text-decoration:line-through}
+.vpill.bill-Invoiced{background:#dbeafe;color:#1e40af}.vpill.bill-Paid{background:#dcfce7;color:#166534}
+#vDash #dCat{font-size:12px;table-layout:auto;width:100%}#vDash #dCat th,#vDash #dCat td{white-space:normal;padding:5px 4px;line-height:1.25}#vDash #dCat th{font-size:11px}#vDash .scroll:has(#dCat){overflow-x:visible}
+.vpill.consol{background:#ede9fe;color:#5b21b6}
+/* ---------- dashboard ---------- */
+#vDash{--s1:light-dark(#2a78d6,#3987e5);--s2:light-dark(#eb6834,#d95926);--s3:light-dark(#1baf7a,#199e70);--s4:light-dark(#eda100,#c98500);--s5:light-dark(#e87ba4,#d55181);--s6:light-dark(#008300,#0ca30c);--s7:light-dark(#6250d6,#9085e9);--s8:light-dark(#e34948,#e66767);--grid:light-dark(#ecebe6,#2a2a27);position:relative}
+#vDash .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+#vDash .kpi{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+#vDash .kpi .k{font-size:13px;color:var(--mut)}
+#vDash .kpi .v{font:800 30px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
+#vDash .kpi .h{font-size:12px;color:var(--mut)}
+#vDash .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#vDash .dgrid .full{grid-column:1/-1}
+@media(max-width:900px){#vDash .dgrid{grid-template-columns:minmax(0,1fr)}}
+#vDash .chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
+#vDash .desc{font-size:13px;color:var(--mut);margin:2px 0 8px}
+#vDash .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-bottom:6px}
+#vDash .legend span{display:inline-flex;align-items:center;gap:6px}
+#vDash .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#vDash .chart{width:100%;position:relative}
+#vDash .chart svg{display:block;overflow:visible}
+#vDash .chart text{font-size:11px;fill:var(--mut)}
+#vDash .chart .vl{fill:var(--ink);font-variant-numeric:tabular-nums}
+#vDash .empty{color:var(--mut);font-size:14px;padding:26px 0;text-align:center}
+#vDash .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+#vDash .seg button{border:0;border-radius:0;min-height:34px;font-size:13px;padding:4px 10px;background:var(--bg);color:var(--mut)}
+#vDash .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#vDash .filters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+#vDash .filters>div{display:flex;flex-direction:column;min-width:130px;flex:1 1 140px}
+#vDash .tt{position:absolute;z-index:50;pointer-events:none;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.15);min-width:150px;max-width:280px;display:none}
+#vDash .tt .tth{font-weight:700;margin-bottom:4px}
+#vDash .tt .ttr{display:flex;justify-content:space-between;gap:12px;color:var(--mut)}
+#vDash .tt .ttr b{color:var(--ink);font-variant-numeric:tabular-nums}
+#vDash .tt i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+#vDash table td{white-space:nowrap}
+#vDash .src{font-size:12px;color:var(--mut)}
+
+</style></head><body><main id="vDash"></main>
+<script>{const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v??'').replace(/[$,\s]/g,''));return isFinite(n)?n:0};
+const pos=v=>{const x=num(v);return x>0?x:0};
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const uid=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const money=(v,d=0)=>(v==null||!isFinite(v))?'-':(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const moneyShort=v=>{const a=Math.abs(v);if(a>=1e6)return '$'+(v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e3)return '$'+(v/1e3).toFixed(a>=1e4?0:1)+'K';return '$'+Math.round(v)};
+const f1=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('en-US',{maximumFractionDigits:d});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- reference data (same as the Shipment Dashboard) ---------- */
+const MODES=[
+ {id:'FCL',label:'Ocean FCL',color:'--s1',unit:'qty',unitLabel:'per container',unitShort:'/ctr',equip:["20' Standard","40' Standard","40' High Cube","45' High Cube","20' Flat Rack","40' Flat Rack","40' Open Top","40' Reefer"]},
+ {id:'LCL',label:'Ocean LCL / Breakbulk',color:'--s2',unit:'volumeCbm',unitLabel:'per CBM',unitShort:'/CBM',equip:["LCL","Breakbulk"]},
+ {id:'TRK',label:'Domestic truck',color:'--s3',unit:'miles',unitLabel:'per mile',unitShort:'/mi',equip:["Dry Van 53'","Flatbed","Step Deck","RGN / Lowboy","LTL","Reefer Truck","Hotshot"]},
+ {id:'AIR',label:'Air freight',color:'--s4',unit:'weightKg',unitLabel:'per KG (chargeable)',unitShort:'/KG',equip:["General Cargo","Express / Courier","Consolidated"]}];
+const MODE_BY={};MODES.forEach(m=>MODE_BY[m.id]=m);
+const STATUSES=['Booked','In Transit','At Port / Customs','Delivered','Cancelled'];
+const COSTS=[{k:'freight',label:'Base freight / linehaul',g:0},{k:'surcharges',label:'Surcharges (BAF, PSS, fuel)',g:1},{k:'originCharges',label:'Origin handling / THC',g:2},{k:'destCharges',label:'Destination handling / drayage',g:2},
+ {k:'customs',label:'Customs brokerage / entry',g:3},{k:'duty',label:'Duties and tariffs (incl. MPF/HMF)',g:3},{k:'insurance',label:'Cargo insurance',g:4},{k:'dnd',label:'Demurrage / detention',g:5},{k:'other',label:'Other charges',g:4}];
+const GROUPS=[{n:'Base freight',c:'--s1'},{n:'Surcharges',c:'--s2'},{n:'Handling and drayage',c:'--s3'},{n:'Customs and duties',c:'--s4'},{n:'Insurance and other',c:'--s5'},{n:'Demurrage / detention',c:'--s6'}];
+const SLOTS=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const ORG={CN:'China',VN:'Vietnam',MY:'Malaysia',IN:'India',JP:'Japan',DE:'Germany',ES:'Spain',SK:'Slovakia'};
+const LEAD_BUCKETS=[{n:'0-7 days',a:0,b:7},{n:'8-14 days',a:8,b:14},{n:'15-30 days',a:15,b:30},{n:'31+ days',a:31,b:1e9}];
+const SNAP=[{"name":"S2 - Element Fender","filed":false,"archived":false,"orderRef":"SFTA-1806-2026","po":"LAHD13211","ref":"LAHD13211-S2","status":"In Transit","mode":"FCL","equipment":"40' Standard","qty":1,"mix":"","weightKg":12600,"volumeCbm":11.8,"origin":"Port Klang, Malaysia","destination":"Long Beach, CA","originCountry":"Malaysia","carrier":"MSC","client":"LAHD13211 · FE Element - Port of Los Angeles, CA","bookingDate":"2026-12-09","shipDate":"2026-12-17","eta":"2027-01-14","deliveryDate":"","freight":7565,"duty":4504.71},{"name":"S2 - DC Fender","filed":true,"archived":false,"orderRef":"SFTA-1829-2026","po":"16961-12961","ref":"16961-12961-S2","status":"Booked","mode":"FCL","equipment":"40' High Cube","qty":1,"mix":"","volumeCbm":11.76,"origin":"Port Klang, Malaysia","destination":"Boston, MA","originCountry":"Malaysia","carrier":"MSC","client":"16961-12961 · 16961-93' towboat – East Boothbay, ME","bookingDate":"2026-11-20","shipDate":"2026-11-29","eta":"2027-01-30","deliveryDate":"","freight":13785,"duty":3185.89},{"name":"S1 - Cylindrical Fender","filed":true,"archived":false,"orderRef":"SFTA-1829-2026","po":"16961-12961","ref":"16961-12961-S1","status":"In Transit","mode":"LCL","equipment":"Breakbulk","qty":1,"mix":"","weightKg":12000,"volumeCbm":29.22,"origin":"Phuket Port, Thailand","destination":"Morehead City, NC","originCountry":"Malaysia","carrier":"PACC Line","client":"16961-12961 · 16961-93' towboat – East Boothbay, ME","bookingDate":"2026-11-16","shipDate":"2026-12-20","eta":"","deliveryDate":"","freight":55160,"duty":3182.22},{"name":"S1 - Cylindrical Fender & DC Fender","filed":false,"archived":false,"orderRef":"SFTA-1858-2026","po":"18375","ref":"18375-S1","status":"In Transit","mode":"LCL","equipment":"Breakbulk","qty":1,"mix":"","weightKg":48400,"volumeCbm":86.66,"origin":"Phuket Port, Thailand","destination":"Morehead City, NC","originCountry":"Malaysia","carrier":"PACC Line","client":"18375 · Curtin Maritime Ship assist eTug 2.0 - Seattle, WA","bookingDate":"2026-11-16","shipDate":"2026-12-20","eta":"","deliveryDate":"","duty":9882.8},{"name":"S1 - Flat Bar & Hardware","filed":true,"archived":false,"orderRef":"SFTA-1872-2026","po":"JD-8000-R2","ref":"JD-8000-R2-S1","status":"In Transit","mode":"LCL","equipment":"LCL","qty":1,"mix":"","weightKg":126,"volumeCbm":0.17,"origin":"Qingdao, China","destination":"Montreal, Canada","originCountry":"China","carrier":"ECU World Wide","client":"JD-8000-R2 · Millerand – Brossard, QC","bookingDate":"2026-11-27","shipDate":"2026-12-11","eta":"2027-01-14","deliveryDate":"","freight":685,"duty":0},{"name":"S1 - Steel Panel & Hardware","filed":false,"archived":false,"orderRef":"SFTA-1806-2026","po":"LAHD13211","ref":"LAHD13211-S1","status":"Booked","mode":"FCL","equipment":"","qty":1,"mix":"","origin":"","destination":"","originCountry":"China","carrier":"","client":"LAHD13211 · FE Element - Port of Los Angeles, CA","bookingDate":"","shipDate":"","eta":"","deliveryDate":"","freight":6135,"duty":5176.41},{"name":"S2 - Rubber Fender","filed":true,"archived":false,"orderRef":"SFTA-1872-2026","po":"JD-8000-R2","ref":"JD-8000-R2-S2","status":"Booked","mode":"LCL","equipment":"LCL","qty":1,"mix":"","weightKg":650,"volumeCbm":1.15,"origin":"Port Klang, Malaysia","destination":"Montreal, Canada","originCountry":"Malaysia","carrier":"ECU World Wide","client":"JD-8000-R2 · Millerand – Brossard, QC","bookingDate":"2026-12-18","shipDate":"2026-12-31","eta":"2027-02-08","deliveryDate":"","freight":850,"duty":0},{"name":"S1 - Cylindrical Fender","filed":false,"archived":false,"orderRef":"SFTA-1845-2026","po":"17018-13069","ref":"17018-13069-S1","status":"In Transit","mode":"LCL","equipment":"Breakbulk","qty":1,"mix":"","weightKg":6500,"volumeCbm":16.25,"origin":"Phuket Port, Thailand","destination":"Morehead City, NC","originCountry":"Malaysia","carrier":"PACC Line","client":"17018-13069 · 17018 Cylindrical Bow - Port Neches, TX","bookingDate":"2026-11-16","shipDate":"2026-12-20","eta":"","deliveryDate":"","duty":0}];
+const ASOF="2026-12-22",PEND='Pending Departure',dl=null,list=SNAP;
+const view={tab:'dash',monthly:'total',unitMode:'FCL',shown:50,f:{from:'',to:'',mode:'',equip:'',status:'',carrier:'',country:''}};
+function opt(v,l,s){return `<option value="${esc(v)}"${v===s?' selected':''}>${esc(l)}</option>`}
+function effStatus(s){if(s.status==='In Transit')return s.shipDate&&s.shipDate>today()?PEND:'In Transit';if(s.filed&&!s.archived&&(s.status==='Booked'||!s.status))return s.shipDate&&s.shipDate<=today()?'In Transit':PEND;return s.status}
+/* ---------- derived (dashboard) ---------- */
+function total(s){let t=0;COSTS.forEach(c=>t+=num(s[c.k]));return t}
+const days=(a,b)=>{if(!a||!b)return null;const d=(Date.parse(b)-Date.parse(a))/864e5;return isFinite(d)?Math.round(d):null};
+const lead=s=>days(s.bookingDate,s.shipDate),transit=s=>days(s.shipDate,s.deliveryDate);
+function unitDen(s){const m=MODE_BY[s.mode];if(!m)return null;let d=num(s[m.unit]);if(m.unit==='qty'&&!d)d=1;return d>0?d:null}
+const unitCost=s=>{const d=unitDen(s);return d?total(s)/d:null};
+const median=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const accShare=l=>{let t=0,f=0;l.forEach(s=>{t+=total(s);f+=num(s.freight)});return t?(t-f)/t:null};
+const monthKey=s=>s?s.slice(0,7):'',monthLabel=k=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+k.slice(5,7)-1]+' '+k.slice(2,4);
+function monthsBetween(a,b){const out=[];if(!a||!b)return out;let y=+a.slice(0,4),m=+a.slice(5,7);const Y=+b.slice(0,4),M=+b.slice(5,7);while(y<Y||(y===Y&&m<=M)){out.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++}if(out.length>120)break}return out}
+const catRef=s=>[s.orderRef||s.po||'',s.name];
+function allShips(){return SNAP.map(s=>Object.assign({},s,{status:effStatus(s),periodDate:s.bookingDate||s.shipDate}))}
+function filtered(){const f=view.f;return allShips().filter(s=>{if(f.from&&(!s.periodDate||s.periodDate<f.from))return false;if(f.to&&(!s.periodDate||s.periodDate>f.to))return false;
+ if(f.mode&&s.mode!==f.mode)return false;if(f.equip&&s.equipment!==f.equip)return false;if(f.status&&s.status!==f.status)return false;if(f.carrier&&s.carrier!==f.carrier)return false;if(f.country&&(s.originCountry||'Not set')!==f.country)return false;return true})}
+
+/* ---------- charts (from the Shipment Dashboard) ---------- */
+let tt;function showTT(html,ev){tt=tt||$('dTT');if(!tt)return;tt.innerHTML=html;tt.style.display='block';const a=$('vDash').getBoundingClientRect();let x=ev.clientX-a.left+14,y=ev.clientY-a.top+14;const w=tt.offsetWidth,h=tt.offsetHeight;if(x>a.width-w-8)x=Math.max(8,ev.clientX-a.left-w-14);if(ev.clientY+h+20>innerHeight)y=ev.clientY-a.top-h-14;tt.style.left=x+'px';tt.style.top=y+'px'}
+const hideTT=()=>{if(tt)tt.style.display='none'};
+const ttRow=(l,v,c)=>`<div class="ttr"><span>${c?`<i style="background:var(${c})"></i>`:''}${esc(l)}</span><b>${esc(v)}</b></div>`;
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw||1))),r=raw/p;return(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p}
+function yScale(max,n){if(!(max>0))max=1;const st=niceStep(max/(n||4)),top=Math.ceil(max/st)*st,ticks=[];for(let v=0;v<=top+1e-9;v+=st)ticks.push(v);return{top,ticks}}
+const legend=(el,items)=>el.innerHTML=items.map(it=>`<span><i style="background:var(${it.c})"></i>${esc(it.n)}</span>`).join('');
+function topRR(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return '';return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+function rightRR(x,y,w,h,r){r=Math.min(r,h/2,w);if(w<=0)return '';return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`}
+const EMPTY='<div class="empty">No shipments with costs match these filters.</div>';
+function stackBars(el,o){const W=Math.max(280,el.clientWidth),H=o.height||260,ml=58,mr=10,mt=12,mb=30,iw=W-ml-mr,ih=H-mt-mb,n=o.cats.length;if(!n){el.innerHTML=EMPTY;return}
+ const sums=o.cats.map((_,i)=>o.series.reduce((a,s)=>a+(s.vals[i]||0),0)),ys=yScale(Math.max(...sums,o.refLine||0),4),bw=iw/n,barW=Math.max(4,Math.min(46,bw*.62)),y=v=>mt+ih-(v/ys.top)*ih;
+ let svg=`<svg width="${W}" height="${H}" role="img">`;ys.ticks.forEach(t=>{svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${esc(o.tick(t))}</text>`});
+ const every=Math.ceil(n/Math.max(1,Math.floor(iw/52)));
+ o.cats.forEach((c,i)=>{const cx=ml+bw*i+bw/2,x0=cx-barW/2;let acc=0;const segs=o.series.map((s,si)=>({si,v:s.vals[i]||0})).filter(z=>z.v>0);
+  segs.forEach((z,k)=>{const y0=y(acc),y1=y(acc+z.v),h=y0-y1,gap=k>0?2:0,col=`var(${o.series[z.si].c})`;svg+=k===segs.length-1?`<path d="${topRR(x0,y1,barW,Math.max(0,h-gap),4)}" fill="${col}"/>`:`<rect x="${x0}" y="${y1}" width="${barW}" height="${Math.max(0,h-gap)}" fill="${col}"/>`;acc+=z.v});
+  if(i%every===0)svg+=`<text x="${cx}" y="${H-10}" text-anchor="middle">${esc(o.labels[i])}</text>`;svg+=`<rect class="hit" data-i="${i}" x="${ml+bw*i}" y="${mt}" width="${bw}" height="${ih}" fill="transparent"/>`});
+ if(o.refLine)svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(o.refLine)}" y2="${y(o.refLine)}" stroke="var(--mut)" stroke-dasharray="4 3"/><text x="${W-mr}" y="${y(o.refLine)-5}" text-anchor="end">${esc(o.refLabel||'')}</text>`;
+ if(o.valueLabels)o.cats.forEach((c,i)=>{if(sums[i]>0)svg+=`<text class="vl" x="${ml+bw*i+bw/2}" y="${y(sums[i])-6}" text-anchor="middle">${esc(o.fmt(sums[i]))}</text>`});
+ el.innerHTML=svg+`<line x1="${ml}" x2="${W-mr}" y1="${mt+ih}" y2="${mt+ih}" stroke="var(--line)"/></svg>`;
+ el.querySelectorAll('.hit').forEach(r=>{r.addEventListener('mousemove',ev=>{const i=+r.dataset.i;let h=`<div class="tth">${esc(o.ttTitle?o.ttTitle(i):o.labels[i])}</div>`;
+  if(o.series.length>1){o.series.forEach(s=>{if(s.vals[i])h+=ttRow(s.n,o.fmt(s.vals[i]),s.c)});h+=ttRow('Total',o.fmt(sums[i]))}else h+=ttRow(o.series[0].n,o.fmt(sums[i]),o.series[0].c);if(o.ttExtra)h+=o.ttExtra(i);showTT(h,ev)});r.addEventListener('mouseleave',hideTT)})}
+function lineChart(el,o){const W=Math.max(280,el.clientWidth),H=260,ml=58,mr=14,mt=12,mb=30,iw=W-ml-mr,ih=H-mt-mb,n=o.cats.length,all=[];o.series.forEach(s=>s.vals.forEach(v=>{if(v!=null)all.push(v)}));
+ if(!n||!all.length){el.innerHTML='<div class="empty">No shipments with unit data for this mode in the current filters.</div>';return}
+ const ys=yScale(Math.max(...all),4),step=n>1?iw/(n-1):0,x=i=>n>1?ml+step*i:ml+iw/2,y=v=>mt+ih-(v/ys.top)*ih;let svg=`<svg width="${W}" height="${H}" role="img">`;
+ ys.ticks.forEach(t=>{svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${esc(o.tick(t))}</text>`});
+ const every=Math.ceil(n/Math.max(1,Math.floor(iw/52)));o.cats.forEach((c,i)=>{if(i%every===0)svg+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${esc(o.labels[i])}</text>`});
+ o.series.forEach(s=>{let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+  svg+=`<path d="${d}" fill="none" stroke="var(${s.c})" stroke-width="2" stroke-linejoin="round"/>`;s.vals.forEach((v,i)=>{if(v!=null)svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(${s.c})" stroke="var(--bg)" stroke-width="2"/>`})});
+ svg+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ih}" y2="${mt+ih}" stroke="var(--line)"/><rect class="hitall" x="${ml-10}" y="${mt}" width="${iw+20}" height="${ih}" fill="transparent"/></svg>`;el.innerHTML=svg;
+ const hit=el.querySelector('.hitall'),sv=el.querySelector('svg');hit.addEventListener('mousemove',ev=>{const r=sv.getBoundingClientRect();let i=n>1?Math.round((ev.clientX-r.left-ml)/step):0;i=Math.max(0,Math.min(n-1,i));
+  let h=`<div class="tth">${esc(o.labels[i])}</div>`,any=false;o.series.forEach(s=>{if(s.vals[i]!=null){any=true;h+=ttRow(s.n,o.fmt(s.vals[i]),s.c)}});if(!any)h+='<div class="ttr"><span>No shipments booked</span></div>';showTT(h,ev)});hit.addEventListener('mouseleave',hideTT)}
+function hBars(el,items,fmt){if(!items.length){el.innerHTML=EMPTY;return}const W=Math.max(280,el.clientWidth),rowH=26,ml=Math.min(170,Math.max(110,W*.34)),mr=64,mt=4,H=mt+items.length*rowH+6,iw=W-ml-mr,max=Math.max(...items.map(i=>i.value))||1;
+ let svg=`<svg width="${W}" height="${H}" role="img">`;items.forEach((it,i)=>{const yy=mt+i*rowH,bh=14,w=Math.max(2,it.value/max*iw);
+  svg+=`<text x="${ml-8}" y="${yy+bh/2+7}" text-anchor="end">${esc(it.label.length>24?it.label.slice(0,23)+'…':it.label)}</text><path d="${rightRR(ml,yy+3,w,bh,4)}" fill="var(${it.c})"/><text class="vl" x="${ml+w+6}" y="${yy+bh/2+7}">${esc(fmt(it.value))}</text><rect class="hit" data-i="${i}" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent"/>`});
+ el.innerHTML=svg+`<line x1="${ml}" x2="${ml}" y1="0" y2="${H}" stroke="var(--line)"/></svg>`;el.querySelectorAll('.hit').forEach(r=>{r.addEventListener('mousemove',ev=>showTT(items[+r.dataset.i].tt,ev));r.addEventListener('mouseleave',hideTT)})}
+function stack100(el,rows,groups){if(!rows.length){el.innerHTML=EMPTY;return}const W=Math.max(280,el.clientWidth),rowH=34,ml=Math.min(170,Math.max(110,W*.22)),mr=8,mt=4,bh=20,H=mt+rows.length*rowH+22,iw=W-ml-mr;
+ let svg=`<svg width="${W}" height="${H}" role="img">`;[0,25,50,75,100].forEach(p=>{const xx=ml+iw*p/100;svg+=`<line x1="${xx}" x2="${xx}" y1="0" y2="${H-18}" stroke="var(--grid)"/><text x="${xx}" y="${H-4}" text-anchor="middle">${p}%</text>`});
+ rows.forEach((r,i)=>{const yy=mt+i*rowH+(rowH-bh)/2;let acc=0;svg+=`<text x="${ml-8}" y="${yy+bh/2+4}" text-anchor="end">${esc(r.label)}</text>`;const vis=r.parts.map((v,gi)=>({gi,v})).filter(z=>z.v>0);
+  vis.forEach((z,k)=>{const w=r.total?z.v/r.total*iw:0,x0=ml+acc,gap=k<vis.length-1?2:0;svg+=k===vis.length-1?`<path d="${rightRR(x0,yy,Math.max(0,w),bh,4)}" fill="var(${groups[z.gi].c})"/>`:`<rect x="${x0}" y="${yy}" width="${Math.max(0,w-gap)}" height="${bh}" fill="var(${groups[z.gi].c})"/>`;
+   if(w>40)svg+=`<text x="${x0+(w-gap)/2}" y="${yy+bh/2+4}" text-anchor="middle" style="fill:#fff">${Math.round(z.v/r.total*100)}%</text>`;svg+=`<rect class="hit" data-r="${i}" data-g="${z.gi}" x="${x0}" y="${yy}" width="${Math.max(1,w)}" height="${bh}" fill="transparent"/>`;acc+=w})});
+ el.innerHTML=svg+'</svg>';el.querySelectorAll('.hit').forEach(h=>{h.addEventListener('mousemove',ev=>{const r=rows[+h.dataset.r],g=+h.dataset.g;showTT(`<div class="tth">${esc(r.label)}</div>`+ttRow(groups[g].n,money(r.parts[g]),groups[g].c)+ttRow('Share',(r.parts[g]/r.total*100).toFixed(1)+'%'),ev)});h.addEventListener('mouseleave',hideTT)})}
+
+/* ---------- Dashboard view ---------- */
+const uniq=a=>[...new Set(a.filter(Boolean))].sort();
+function sel(id,list,all,cur){return `<select id="${id}">${opt('',all,cur)}${list.map(o=>typeof o==='string'?opt(o,o,cur):opt(o.v,o.l,cur)).join('')}</select>`}
+function renderDash(){const el=$('vDash');const f=view.f,S=allShips();
+ if(!el.dataset.ready){el.dataset.ready=1;el.innerHTML=`<div class="vwrap"><section class="vcard"><div class="vrow" style="justify-content:space-between"><div><h1>Shipment dashboard</h1><p class="sub" style="margin:0" id="dSrcNote"></p></div><div class="vrow"><button id="dCsv" class="ghost">Export CSV</button></div></div><div class="filters" id="dFil" style="margin-top:10px"></div></section>
+  <div class="kpis" id="dK"></div><div class="dgrid">
+  <section class="vcard full"><div class="chead"><div><h2>Spend by month</h2><p class="desc">Total landed cost by booking month (departure month when no booking date), stacked by mode.</p></div><div class="seg" id="dSegM"><button data-v="total">Total spend</button><button data-v="avg">Avg per shipment</button><button data-v="count">Shipments</button></div></div><div class="legend" id="dLgM"></div><div class="chart" id="dChM"></div></section>
+  <section class="vcard full"><div class="chead"><div><h2>Unit cost trend by equipment</h2><p class="desc" id="dUDesc"></p></div><div class="seg" id="dSegU"></div></div><div class="legend" id="dLgU"></div><div class="chart" id="dChU"></div></section>
+  <section class="vcard"><h2>Booking lead time vs. cost</h2><p class="desc">Unit cost indexed to the typical (median) rate for the same equipment. 100 = typical.</p><div class="chart" id="dChL"></div></section>
+  <section class="vcard"><h2>Average cost per shipment by equipment</h2><p class="desc">All-in landed cost; bar colour shows the mode.</p><div class="legend" id="dLgE"></div><div class="chart" id="dChE"></div></section>
+  <section class="vcard"><h2>Spend by country of origin</h2><p class="desc">Total landed cost by the country the goods were made in.</p><div class="chart" id="dChC"></div></section>
+  <section class="vcard"><h2>Duties and tariffs by country of origin</h2><p class="desc">Duties and tariffs as a share of landed cost.</p><div class="chart" id="dChD"></div></section>
+  <section class="vcard full"><h2>Cost composition by mode</h2><p class="desc">Base freight versus surcharges, handling, customs and duties, insurance and demurrage.</p><div class="legend" id="dLgC"></div><div class="chart" id="dChX"></div></section>
+  <section class="vcard full"><h2>Equipment summary</h2><div class="scroll"><table id="dEq"></table></div></section>
+  <section class="vcard full"><h2>Catalog</h2><div class="scroll"><table id="dCat"></table></div><div class="row"><button id="dMore" class="ghost">Show more</button><span class="status" id="dFoot"></span></div></section>
+  </div></div><div class="tt" id="dTT"></div>`;
+  $('dCsv').onclick=exportCsv;$('dMore').onclick=()=>{view.shown+=100;renderDash()};
+  $('dSegM').onclick=e=>{const b=e.target.closest('button');if(b){view.monthly=b.dataset.v;renderDash()}};
+  $('dFil').addEventListener('change',e=>{const t=e.target,k=t.dataset.f;if(!k)return;if(k==='src')view.src=t.value;else{view.f[k]=t.value;if(k==='mode'){view.f.equip='';if(t.value)view.unitMode=t.value}}view.shown=50;renderDash()})}
+ $('dSrcNote').textContent=`${list.length} shipments · data as of ${ASOF} · view only`;
+ $('dFil').innerHTML=`<div><label>Booked from</label><input type="date" data-f="from" value="${esc(f.from)}"></div><div><label>Booked to</label><input type="date" data-f="to" value="${esc(f.to)}"></div>
+  <div><label>Mode</label>${sel('dfm',MODES.map(m=>({v:m.id,l:m.label})),'All modes',f.mode).replace('<select','<select data-f="mode"')}</div>
+  <div><label>Equipment</label>${sel('dfe',uniq(S.filter(s=>!f.mode||s.mode===f.mode).map(s=>s.equipment)),'All equipment',f.equip).replace('<select','<select data-f="equip"')}</div>
+  <div><label>Country of origin</label>${sel('dfc',uniq(S.map(s=>s.originCountry||'Not set')),'All countries',f.country).replace('<select','<select data-f="country"')}</div>
+  <div><label>Status</label>${sel('dfs',['Booked',PEND,...STATUSES.slice(1)],'All statuses',f.status).replace('<select','<select data-f="status"')}</div>
+  <div><label>Carrier</label>${sel('dfr',uniq(S.map(s=>s.carrier)),'All carriers',f.carrier).replace('<select','<select data-f="carrier"')}</div>`;
+ const lst=filtered(),allLive=lst.filter(s=>s.status!=='Cancelled'),live=allLive.filter(s=>total(s)>0);
+ const spend=live.reduce((a,s)=>a+total(s),0),leads=allLive.map(lead).filter(v=>v!=null&&v>=0),trans=allLive.map(transit).filter(v=>v!=null&&v>=0),inT=lst.filter(s=>s.status==='In Transit'||s.status==='At Port / Customs').length,acc=accShare(live);
+ $('dK').innerHTML=[['Shipments',lst.length.toLocaleString(),inT+' in transit or at port'],['Total landed cost',live.length?moneyShort(spend):'-',money(spend)+' excl. cancelled'],['Avg cost per shipment',live.length?moneyShort(spend/live.length):'-','median '+(live.length?money(median(live.map(total))):'-')],
+  ['Avg booking lead time',leads.length?Math.round(mean(leads))+' d':'-','booking to ship date'],['Avg transit time',trans.length?Math.round(mean(trans))+' d':'-','ship to delivery date'],['Non-freight share',acc!=null?Math.round(acc*100)+'%':'-','surcharges, handling, customs, duty, D&D']]
+  .map(([k,v,h])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="h">${esc(h)}</div></div>`).join('');
+ const mL=view.monthly==='count'?allLive:live,mk=mL.map(s=>monthKey(s.periodDate)).filter(Boolean).sort(),months=mk.length?monthsBetween(mk[0],mk[mk.length-1]):[],labels=months.map(monthLabel),present=MODES.filter(m=>mL.some(s=>s.mode===m.id));
+ document.querySelectorAll('#dSegM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view.monthly?'true':'false'));
+ legend($('dLgM'),present.map(m=>({n:m.label,c:m.color})));
+ const cntM=months.map(m=>mL.filter(s=>monthKey(s.periodDate)===m).length),spM=months.map(m=>mL.filter(s=>monthKey(s.periodDate)===m).reduce((a,s)=>a+total(s),0));
+ stackBars($('dChM'),{cats:months,labels,series:present.map(m=>({n:m.label,c:m.color,vals:months.map((mo,i)=>{const arr=mL.filter(s=>monthKey(s.periodDate)===mo&&s.mode===m.id);if(view.monthly==='count')return arr.length;const t=arr.reduce((a,s)=>a+total(s),0);return view.monthly==='avg'?(cntM[i]?t/cntM[i]:0):t})})),
+  fmt:view.monthly==='count'?v=>String(Math.round(v)):money,tick:view.monthly==='count'?v=>String(v):moneyShort,ttExtra:i=>view.monthly==='count'?ttRow('Spend',money(spM[i])):ttRow('Shipments',String(cntM[i]))});
+ const seg=$('dSegU');seg.innerHTML=MODES.map(m=>`<button data-v="${m.id}" aria-pressed="${m.id===view.unitMode}">${m.id==='LCL'?'LCL / BB':m.id==='TRK'?'Truck':m.id==='AIR'?'Air':'FCL'}</button>`).join('');seg.onclick=e=>{const b=e.target.closest('button');if(b){view.unitMode=b.dataset.v;renderDash()}};
+ const um=MODE_BY[view.unitMode];$('dUDesc').textContent='Average all-in cost '+um.unitLabel+' for '+um.label+'.';
+ const uL=live.filter(s=>s.mode===um.id&&unitCost(s)!=null),uK=uL.map(s=>monthKey(s.periodDate)).filter(Boolean).sort(),uM=uK.length?monthsBetween(uK[0],uK[uK.length-1]):[],ec={};uL.forEach(s=>ec[s.equipment]=(ec[s.equipment]||0)+1);
+ const eqs=Object.keys(ec).sort((a,b)=>ec[b]-ec[a]).slice(0,5),eqC=e=>{const i=um.equip.indexOf(e);return i>=0?SLOTS[i%8]:'--s8'};
+ legend($('dLgU'),eqs.map(e=>({n:(e||'Not set')+' ('+ec[e]+')',c:eqC(e)})));
+ lineChart($('dChU'),{cats:uM,labels:uM.map(monthLabel),series:eqs.map(e=>({n:e,c:eqC(e),vals:uM.map(mo=>{const a=uL.filter(s=>s.equipment===e&&monthKey(s.periodDate)===mo).map(unitCost);return a.length?mean(a):null})})),fmt:v=>money(v,v<100?2:0)+um.unitShort,tick:v=>v<100?'$'+v:moneyShort(v)});
+ const med={},byEq={};live.forEach(s=>{const u=unitCost(s);if(u!=null)(byEq[s.mode+'|'+s.equipment]=byEq[s.mode+'|'+s.equipment]||[]).push(u)});Object.keys(byEq).forEach(k=>med[k]=median(byEq[k]));
+ const bk=LEAD_BUCKETS.map(b=>{const arr=live.filter(s=>{const l=lead(s);return l!=null&&l>=b.a&&l<=b.b&&unitCost(s)!=null&&med[s.mode+'|'+s.equipment]});const idx=arr.map(s=>unitCost(s)/med[s.mode+'|'+s.equipment]*100);return{n:b.n,v:idx.length?mean(idx):0,c:arr.length}});
+ if(bk.every(b=>!b.c))$('dChL').innerHTML='<div class="empty">Add booking and ship dates to see how lead time affects cost.</div>';
+ else stackBars($('dChL'),{height:300,cats:bk.map(b=>b.n),labels:bk.map(b=>b.n),series:[{n:'Cost index',c:'--s1',vals:bk.map(b=>b.v)}],fmt:v=>Math.round(v)+'',tick:v=>String(Math.round(v)),refLine:100,refLabel:'typical = 100',valueLabels:true,ttExtra:i=>ttRow('Shipments',String(bk[i].c))});
+ const ag={};live.forEach(s=>{const k=s.mode+'|'+s.equipment;(ag[k]=ag[k]||{mode:s.mode,equipment:s.equipment||'Not set',l:[]}).l.push(s)});
+ const eqR=Object.values(ag).map(a=>{const t=a.l.map(total),us=a.l.map(unitCost).filter(v=>v!=null),ls=a.l.map(lead).filter(v=>v!=null&&v>=0),ts=a.l.map(transit).filter(v=>v!=null&&v>=0);
+  return{mode:a.mode,equipment:a.equipment,n:a.l.length,spend:t.reduce((x,y)=>x+y,0),avg:mean(t),unit:us.length?mean(us):null,lead:ls.length?mean(ls):null,transit:ts.length?mean(ts):null,acc:accShare(a.l)}}).sort((a,b)=>b.avg-a.avg);
+ legend($('dLgE'),present.map(m=>({n:m.label,c:m.color})));
+ hBars($('dChE'),eqR.map(r=>{const m=MODE_BY[r.mode]||{color:'--s8',label:r.mode,unitShort:''};return{label:r.equipment,value:r.avg,c:m.color,tt:`<div class="tth">${esc(r.equipment)}</div>`+ttRow('Mode',m.label,m.color)+ttRow('Avg per shipment',money(r.avg))+ttRow('Shipments',String(r.n))}}),moneyShort);
+ const cA={};live.forEach(s=>{const c=s.originCountry||'Not set',a=cA[c]=cA[c]||{c,n:0,spend:0,duty:0};a.n++;a.spend+=total(s);a.duty+=num(s.duty)});const cR=Object.values(cA).sort((a,b)=>b.spend-a.spend);
+ hBars($('dChC'),cR.map(r=>({label:r.c,value:r.spend,c:'--s1',tt:`<div class="tth">${esc(r.c)}</div>`+ttRow('Landed cost',money(r.spend))+ttRow('Duties and tariffs',money(r.duty))+ttRow('Shipments',String(r.n))})),moneyShort);
+ hBars($('dChD'),cR.filter(r=>r.spend>0).map(r=>({label:r.c,value:r.duty/r.spend*100,c:'--s4',tt:`<div class="tth">${esc(r.c)}</div>`+ttRow('Duty share',(r.duty/r.spend*100).toFixed(1)+'%')+ttRow('Duties and tariffs',money(r.duty))})).sort((a,b)=>b.value-a.value),v=>v.toFixed(1)+'%');
+ legend($('dLgC'),GROUPS);
+ stack100($('dChX'),present.map(m=>{const parts=GROUPS.map(()=>0);live.filter(s=>s.mode===m.id).forEach(s=>COSTS.forEach(c=>parts[c.g]+=num(s[c.k])));return{label:m.label,parts,total:parts.reduce((a,b)=>a+b,0)}}).filter(r=>r.total>0),GROUPS);
+ $('dEq').innerHTML='<thead><tr><th>Equipment</th><th>Mode</th><th class="num">Shipments</th><th class="num">Total spend</th><th class="num">Avg / shipment</th><th class="num">Avg unit cost</th><th class="num">Avg lead (d)</th><th class="num">Avg transit (d)</th><th class="num">Non-freight %</th></tr></thead><tbody>'+
+  (eqR.map(r=>{const m=MODE_BY[r.mode]||{label:r.mode,unitShort:''};return `<tr><td>${esc(r.equipment)}</td><td>${esc(m.label)}</td><td class="num">${r.n}</td><td class="num">${money(r.spend)}</td><td class="num">${money(r.avg)}</td><td class="num">${r.unit!=null?money(r.unit,r.unit<100?2:0)+m.unitShort:'-'}</td><td class="num">${r.lead!=null?Math.round(r.lead):'-'}</td><td class="num">${r.transit!=null?Math.round(r.transit):'-'}</td><td class="num">${r.acc!=null?Math.round(r.acc*100)+'%':'-'}</td></tr>`}).join('')||'<tr><td colspan="9" class="sub">No shipments with costs yet.</td></tr>')+'</tbody>';
+ const rows=lst.slice().sort((a,b)=>String(b.periodDate||'').localeCompare(String(a.periodDate||''))),shown=rows.slice(0,view.shown);
+ $('dCat').innerHTML='<thead><tr><th>Order ref</th><th>Shipment</th><th>Status</th><th>Mode</th><th>Equipment</th><th>Country of origin</th><th>Carrier</th><th>Project / PO</th><th>Booked</th><th>Shipped</th><th>ETA / delivered</th><th class="num">Total cost</th><th class="num">Unit cost</th></tr></thead><tbody>'+
+  (shown.map(s=>{const m=MODE_BY[s.mode],u=unitCost(s),cr=catRef(s);return `<tr><td><b>${esc(cr[0]||'-')}</b></td><td>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(cr[1])}</a>`:esc(cr[1])}</td><td><span class="vpill ${esc((s.status||'').replace(/[^A-Za-z]+/g,'-'))}">${esc(s.status||'-')}</span></td><td>${esc(m?m.label:s.mode||'-')}</td><td>${esc(s.mix||s.equipment||'-')}</td><td>${esc(s.originCountry||'-')}</td><td>${esc(s.carrier||'-')}</td><td>${esc(s.client||s.po||'-')}</td><td>${esc(s.bookingDate||'-')}</td><td>${esc(s.shipDate||'-')}</td><td>${esc(s.deliveryDate||(s.eta?'ETA '+s.eta:'-'))}</td><td class="num">${money(total(s))}</td><td class="num">${u==null?'-':money(u,u<100?2:0)+(m?m.unitShort:'')}</td></tr>`}).join('')||'<tr><td colspan="13" class="sub">No shipments match these filters.</td></tr>')+'</tbody>';
+ $('dMore').hidden=rows.length<=view.shown;$('dFoot').textContent=`Showing ${shown.length} of ${rows.length}.`}
+function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+async function exportCsv(){const l=filtered(),hdr=['Reference','Status','Mode','Equipment','Containers','Weight KG','Volume CBM','Miles','Origin','Destination','Country of Origin','Carrier','Project / PO','Booking Date','Ship Date','ETA','Delivery Date'].concat(COSTS.map(c=>c.label)).concat(['Total']);
+ const csv=[hdr.map(csvCell).join(',')].concat(l.map(s=>{const m=MODE_BY[s.mode];return [s.ref,s.status,m?m.label:s.mode,s.mix||s.equipment,s.qty,s.weightKg,s.volumeCbm,s.miles,s.origin,s.destination,s.originCountry,s.carrier,s.client||s.po,s.bookingDate,s.shipDate,s.eta,s.deliveryDate].concat(COSTS.map(c=>s[c.k])).concat([total(s).toFixed(2)]).map(csvCell).join(',')})).join('\n');
+ const name='shipments_'+today()+'.csv';const u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),k=document.createElement('a');k.href=u;k.download=name;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+if(window.ResizeObserver){let lw=0;const ro=new ResizeObserver(en=>{const w=en[0].contentRect.width;if(Math.abs(w-lw)<4)return;lw=w;clearTimeout(window.__rd);window.__rd=setTimeout(()=>{if(view.tab==='dash')renderDash()},150)});ro.observe(document.body)}
+
+
+
+renderDash();}</script></body></html>
