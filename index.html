@@ -112,15 +112,15 @@ const legend=(el,items)=>el.innerHTML=items.map(it=>`<span><i style="background:
 function topRR(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return '';return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
 function rightRR(x,y,w,h,r){r=Math.min(r,h/2,w);if(w<=0)return '';return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`}
 const EMPTY='<div class="empty">No shipments with costs match these filters.</div>';
-function stackBars(el,o){const W=Math.max(280,el.clientWidth),H=o.height||260,ml=58,mr=10,mt=12,mb=30,iw=W-ml-mr,ih=H-mt-mb,n=o.cats.length;if(!n){el.innerHTML=EMPTY;return}
+function stackBars(el,o){const W=Math.max(280,el.clientWidth),H=o.height||260,ml=58,mr=10,mt=o.refLine?38:12,mb=30,iw=W-ml-mr,ih=H-mt-mb,n=o.cats.length;if(!n){el.innerHTML=EMPTY;return}
  const sums=o.cats.map((_,i)=>o.series.reduce((a,s)=>a+(s.vals[i]||0),0)),ys=yScale(Math.max(...sums,o.refLine||0),4),bw=iw/n,barW=Math.max(4,Math.min(46,bw*.62)),y=v=>mt+ih-(v/ys.top)*ih;
  let svg=`<svg width="${W}" height="${H}" role="img">`;ys.ticks.forEach(t=>{svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${esc(o.tick(t))}</text>`});
  const every=Math.ceil(n/Math.max(1,Math.floor(iw/52)));
  o.cats.forEach((c,i)=>{const cx=ml+bw*i+bw/2,x0=cx-barW/2;let acc=0;const segs=o.series.map((s,si)=>({si,v:s.vals[i]||0})).filter(z=>z.v>0);
   segs.forEach((z,k)=>{const y0=y(acc),y1=y(acc+z.v),h=y0-y1,gap=k>0?2:0,col=`var(${o.series[z.si].c})`;svg+=k===segs.length-1?`<path d="${topRR(x0,y1,barW,Math.max(0,h-gap),4)}" fill="${col}"/>`:`<rect x="${x0}" y="${y1}" width="${barW}" height="${Math.max(0,h-gap)}" fill="${col}"/>`;acc+=z.v});
   if(i%every===0)svg+=`<text x="${cx}" y="${H-10}" text-anchor="middle">${esc(o.labels[i])}</text>`;svg+=`<rect class="hit" data-i="${i}" x="${ml+bw*i}" y="${mt}" width="${bw}" height="${ih}" fill="transparent"/>`});
- if(o.refLine)svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(o.refLine)}" y2="${y(o.refLine)}" stroke="var(--mut)" stroke-dasharray="4 3"/><text x="${W-mr}" y="${y(o.refLine)-5}" text-anchor="end">${esc(o.refLabel||'')}</text>`;
- if(o.valueLabels)o.cats.forEach((c,i)=>{if(sums[i]>0)svg+=`<text class="vl" x="${ml+bw*i+bw/2}" y="${y(sums[i])-6}" text-anchor="middle">${esc(o.fmt(sums[i]))}</text>`});
+ if(o.refLine)svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(o.refLine)}" y2="${y(o.refLine)}" stroke="var(--mut)" stroke-dasharray="4 3"/><text x="${W-mr}" y="12" text-anchor="end"><tspan style="letter-spacing:1px">- - -</tspan> ${esc(o.refLabel||'')}</text>`;
+ if(o.valueLabels)o.cats.forEach((c,i)=>{if(sums[i]>0)svg+=`<text class="vl" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round" x="${ml+bw*i+bw/2}" y="${y(sums[i])-6}" text-anchor="middle">${esc(o.fmt(sums[i]))}</text>`});
  el.innerHTML=svg+`<line x1="${ml}" x2="${W-mr}" y1="${mt+ih}" y2="${mt+ih}" stroke="var(--line)"/></svg>`;
  el.querySelectorAll('.hit').forEach(r=>{r.addEventListener('mousemove',ev=>{const i=+r.dataset.i;let h=`<div class="tth">${esc(o.ttTitle?o.ttTitle(i):o.labels[i])}</div>`;
   if(o.series.length>1){o.series.forEach(s=>{if(s.vals[i])h+=ttRow(s.n,o.fmt(s.vals[i]),s.c)});h+=ttRow('Total',o.fmt(sums[i]))}else h+=ttRow(o.series[0].n,o.fmt(sums[i]),o.series[0].c);if(o.ttExtra)h+=o.ttExtra(i);showTT(h,ev)});r.addEventListener('mouseleave',hideTT)})}
